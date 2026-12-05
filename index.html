@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WVM75X671F"></script>
+    <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-WVM75X671F');</script>
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Море</title>
+    <meta name="description" content="Волны, солнце и облака" />
+    <!-- the card that a link to the page becomes in Telegram and other messengers and sites (the address of the picture must be a whole one) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Море" />
+    <meta property="og:title" content="Море" />
+    <meta property="og:description" content="Волны, солнце и облака" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:image" content="https://yegor-dranduletov.github.io/more/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Волны, солнце и облака" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Море" />
+    <meta name="twitter:description" content="Волны, солнце и облака" />
+    <meta name="twitter:image" content="https://yegor-dranduletov.github.io/more/og-image.png" />
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon-Ceo2_gVT.svg" />
+    <style>
+      /* A finger on the screen steers the worm: the browser must not take its drags for scrolling, zooming or selecting. */
+      html, body { margin: 0; height: 100%; background: #04080c; overflow: hidden; touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+      body { font-family: system-ui, sans-serif; }
+      canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+      /* The controls: keyboard-style keycaps, with the key's name on them and what it does. */
+      #keys { position: fixed; left: 14px; bottom: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; font-family: system-ui, sans-serif; }
+      .keycap { box-sizing: border-box; min-width: 44px; height: 44px; padding: 0 8px; border-radius: 8px; display: grid; place-content: center; text-align: center; color: #2c2a26;
+        background: linear-gradient(#f6f1e7 0%, #ddd5c5 70%, #cfc6b4 100%);
+        box-shadow: 0 3px 0 #8d8371, 0 4px 6px #000a, inset 0 1px 0 #fffb, inset 0 -2px 4px #0002, inset 0 0 0 1px #fff4;
+        transition: transform 70ms ease-out, box-shadow 70ms ease-out, filter 120ms; }
+      .keycap .name { font-size: 14px; font-weight: 800; line-height: 1.05; letter-spacing: 0.02em; text-shadow: 0 1px 0 #fff9; }
+      .keycap .action { margin-top: 2px; font-size: 7px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; opacity: 0.72; }
+      .keycap.wide { min-width: 70px; }
+      /* The mouse: two buttons on top (the left and the right one, which light up when pressed) and the body of the mouse under them. */
+      .mouse { display: flex; flex-direction: column; width: 92px; filter: drop-shadow(0 4px 6px #000a); }
+      .mouse-buttons { display: flex; gap: 2px; }
+      .mouse-button { box-sizing: border-box; flex: 1; height: 54px; display: grid; place-content: center; text-align: center; color: #2c2a26; font-size: 7px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
+        background: linear-gradient(#f6f1e7 0%, #ddd5c5 100%); box-shadow: inset 0 1px 0 #fffb, inset 0 -2px 4px #0002; transition: background 70ms, filter 120ms; }
+      #key-swim { border-radius: 46px 6px 6px 6px; }
+      #key-boost { border-radius: 6px 46px 6px 6px; }
+      .mouse-button.pressed { background: linear-gradient(#cdc4b2, #e6dfd0); box-shadow: inset 0 2px 5px #0004; }
+      .mouse-body { height: 46px; margin-top: 2px; border-radius: 6px 6px 30px 30px; background: linear-gradient(#ddd5c5, #bfb6a3); box-shadow: inset 0 1px 0 #fff8, inset 0 -3px 6px #0003; }
+      .keycap.space { min-width: 210px; }
+      /* The buttons can be pressed with a finger: swim, boost and squirt. */
+      #keys .keycap, #keys .mouse-button { pointer-events: auto; touch-action: none; cursor: pointer; }
+      .keycap.pressed { transform: translateY(3px); background: linear-gradient(#e6dfd0, #cdc4b2); box-shadow: 0 0 0 #8d8371, 0 1px 3px #000a, inset 0 2px 4px #0003; }
+      .keycap.disabled { filter: grayscale(0.7) brightness(0.8); }
+      .keycap.squirt .action { color: #3d3d46; opacity: 0.9; }
+      /* The interface is drawn 1.75 times as big as its base size, so that nobody has to zoom the page: --ui is set by the script below. */
+      #keys, #fps, #control-panel, #slow-notice { zoom: var(--ui, 1); }
+      /* Shown when the game runs under 10 frames a second: the same look as the settings panel, at the top in the middle. */
+      #slow-notice { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 5; box-sizing: border-box; max-width: calc(100% - 24px); padding: 10px 14px; color: #e3eef4; background: #0a1822e6; border: 1px solid #28485c; border-radius: 8px; font: 28px/1.4 system-ui, sans-serif; text-align: center; cursor: pointer; }
+      #slow-notice[hidden] { display: none; }
+      #fps { position: fixed; right: 12px; top: 10px; color: #cfe3ec; font: 13px/1.4 ui-monospace, monospace; background: #0006; padding: 3px 8px; border-radius: 4px; pointer-events: none; display: flex; align-items: center; gap: 0.45em; }
+      #fps:hover { background: #0009; color: #fff; }
+      #control-panel { position: fixed; right: 12px; top: 10px; width: 260px; box-sizing: border-box; padding: 10px 12px 12px; color: #e3eef4; background: #0a1822e6; border: 1px solid #28485c; border-radius: 8px; font: 13px/1.4 system-ui, sans-serif; z-index: 5; }
+      /* The panel takes the place of the frame rate counter and of the button for the whole screen while it is open: the rate is in it. A cross in its corner closes it. */
+      body.panel-open #fps, body.panel-open #fullscreen { display: none !important; }
+      #control-panel .cp-fps { margin-bottom: 10px; padding-right: 30px; font: 13px/1.4 ui-monospace, monospace; color: #cfe3ec; }
+      #control-panel .cp-close { position: absolute; top: 6px; right: 8px; width: 26px; height: 26px; padding: 0; font: 16px/1 system-ui, sans-serif; color: #cfe3ec; background: #14303f; border: 1px solid #28485c; border-radius: 6px; cursor: pointer; }
+      /* Never taller than the screen: what does not fit scrolls. */
+      #control-panel { max-height: calc((100dvh - 24px) / var(--ui, 1)); overflow-y: auto; overscroll-behavior: contain; }
+      /* On a screen that is low (a phone on its side) the panel is wide instead of tall: its parts flow side by side and wrap into as many rows as they need, whatever the screen's size. */
+      @media (max-height: 600px) {
+        #control-panel { display: flex; flex-flow: row wrap; align-items: flex-start; column-gap: 16px; width: min(780px, calc((100vw - 24px) / var(--ui, 1))); }
+        #control-panel > :not(.cp-close) { flex: 1 1 210px; min-width: 0; }
+        #control-panel > .cp-fps { flex-basis: 100%; margin-bottom: 4px; }
+        #control-panel > .cp-heading { flex-basis: 100%; margin-bottom: 4px; }
+        #control-panel .cp-worlds, #control-panel .cp-mute { margin-bottom: 8px; }
+        #control-panel .cp-row { margin-bottom: 6px; }
+        #control-panel .cp-auto { margin: 0 0 6px; }
+      }
+      #control-panel .cp-worlds { display: flex; gap: 6px; margin-bottom: 12px; }
+      #control-panel .cp-world { flex: 1; font: inherit; padding: 5px 8px; color: #e3eef4; background: #14303f; border: 1px solid #28485c; border-radius: 5px; cursor: pointer; }
+      #control-panel .cp-world.current { background: #2a6a4a; border-color: #4aa77a; cursor: default; }
+      #control-panel[hidden] { display: none; }
+      #control-panel .cp-mute { width: 100%; font: inherit; padding: 5px 8px; margin-bottom: 12px; color: #e3eef4; background: #14303f; border: 1px solid #28485c; border-radius: 5px; cursor: pointer; }
+      #control-panel .cp-heading { margin-bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #8fb3c7; }
+      #control-panel .cp-row { display: grid; grid-template-columns: 1fr auto; row-gap: 3px; margin-bottom: 10px; }
+      #control-panel .cp-row input { grid-column: 1 / -1; width: 100%; margin: 0; }
+      #control-panel .cp-value { color: #ffd7a8; font-variant-numeric: tabular-nums; }
+      #control-panel .cp-auto { display: block; margin: -4px 0 10px; font-size: 12px; color: #b9cfdb; }
+      /* The mouse's pointer is a small white round dot (with a faint dark edge, to be seen on the sky too), the point of it in the middle. */
+      html, html * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%23ffd23f' stroke='rgba(0,0,0,0.75)' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='rgba(0,0,0,0.75)'/%3E%3C/svg%3E") 16 16, default; }
+      /* While the ball is in the pond (the left button is held) it is the cursor, and the mouse's pointer is hidden. */
+      html.ball-held, html.ball-held * { cursor: none !important; }
+      /* The menu for making a clit (the C key): what to mark next, and the marks. */
+      #clit-maker { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); z-index: 6; padding: 8px 14px; color: #e3eef4; background: #0a1822e6; border: 1px solid #28485c; border-radius: 8px; font: 14px/1.4 system-ui, sans-serif; text-align: center; pointer-events: none; zoom: var(--ui, 1); }
+      #clit-maker[hidden] { display: none; }
+      .clit-mark { position: fixed; left: 0; top: 0; z-index: 6; width: 22px; height: 22px; border-radius: 50%; display: grid; place-content: center; font: 700 12px/1 system-ui, sans-serif; color: #2c1020; background: #ffd7a8; border: 2px solid #0008; pointer-events: none; }
+      #camera-position { position: fixed; right: 12px; bottom: 10px; padding: 3px 8px; color: #cfe3ec; background: #0006; border-radius: 4px; font: 12px/1.4 ui-monospace, monospace; pointer-events: none; z-index: 4; }
+      #camera-position[hidden] { display: none; }
+      /* The window of a thing that has been clicked on, with its numbers, and the frame round the thing. */
+      #object-skeleton { position: fixed; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+      #object-frame { position: fixed; left: 0; top: 0; box-sizing: border-box; border: 2px dashed #ffd7a8; border-radius: 3px; box-shadow: 0 0 0 1px #0008; pointer-events: none; z-index: 4; }
+      #object-frame[hidden] { display: none; }
+      #object-inspector { position: fixed; left: 12px; top: 10px; width: 280px; max-height: calc(100% - 20px); overflow-y: auto; box-sizing: border-box; padding: 10px 12px 12px; color: #e3eef4; background: #0a1822e6; border: 1px solid #28485c; border-radius: 8px; font: 13px/1.4 system-ui, sans-serif; z-index: 5; zoom: var(--ui, 1); touch-action: auto; user-select: none; }
+      #object-inspector[hidden] { display: none; }
+      #object-inspector .oi-title { text-align: center; font-size: 16px; font-weight: 700; color: #ffd7a8; margin: 0 22px 10px; }
+      #object-inspector .oi-close { position: absolute; right: 8px; top: 6px; width: 24px; height: 24px; padding: 0; font: 18px/1 system-ui, sans-serif; color: #b9cfdb; background: none; border: 0; cursor: pointer; }
+      #object-inspector .oi-heading { margin: 10px 0 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #8fb3c7; }
+      #object-inspector .oi-row { display: grid; grid-template-columns: 1fr 72px; column-gap: 8px; row-gap: 3px; margin-bottom: 9px; }
+      #object-inspector .oi-row input[type=range] { grid-column: 1 / -1; width: 100%; margin: 0; }
+      #object-inspector .oi-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+      #object-inspector .oi-actions button { flex: 1; font: inherit; padding: 5px 8px; color: #e3eef4; background: #14303f; border: 1px solid #28485c; border-radius: 5px; cursor: pointer; }
+      #object-inspector .oi-actions button:active { background: #2a6a4a; }
+      #object-inspector .oi-toggle { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; cursor: pointer; }
+      #object-inspector .oi-toggle input { width: 16px; height: 16px; margin: 0; accent-color: #ffd7a8; cursor: pointer; }
+      #object-inspector .oi-value { width: 100%; box-sizing: border-box; font: inherit; text-align: right; color: #ffd7a8; background: #14303f; border: 1px solid #28485c; border-radius: 4px; padding: 1px 4px; font-variant-numeric: tabular-nums; }
+      #requirements { user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; touch-action: auto; position: fixed; inset: 0; z-index: 10; background: #04080c; color: #e6f1f7; display: grid; place-items: center; overflow: auto; }
+      #requirements #sea { position: absolute; inset: 0; width: 100%; height: 100%; }
+      #requirements .card { position: relative; background: #04080ca8; border-radius: 12px; margin: 1rem; backdrop-filter: blur(3px); box-sizing: border-box; width: min(48rem, 100%); padding: 2.5rem 2rem; font-size: 1.15rem; line-height: 1.5; }
+      #requirements h1 { margin: 0 0 0.75rem; font-size: 2.1rem; line-height: 1.2; color: #ffd7a8; }
+      #requirements .lead { margin: 0 0 1.5rem; color: #b9cfdb; }
+      #requirements p { margin: 0 0 1.1rem; }
+      #requirements .address { display: flex; gap: 0.6rem; align-items: center; margin-top: 0.4rem; }
+      #requirements code { flex: 1; padding: 0.4rem 0.7rem; background: #0c1822; border: 1px solid #28485c; border-radius: 4px; font-size: 1rem; color: #bfe8ff; }
+      #requirements button { display: inline-flex; align-items: center; gap: 0.45rem; font: inherit; font-size: 1rem; padding: 0.4rem 0.9rem; color: #e6f1f7; background: #1a3a4e; border: 1px solid #3b6b88; border-radius: 4px; cursor: pointer; }
+      #error { white-space: pre-wrap; color: #f3b0a0; max-width: 40em; padding: 1em; user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; touch-action: auto; cursor: text; }
+      /* What went wrong, when something did: at the bottom, to be read and told. */
+      #problem { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 20; box-sizing: border-box; padding: 10px 14px; color: #f3b0a0; background: #0a1822f0; border: 1px solid #7a3b32; border-radius: 8px; font: 13px/1.4 ui-monospace, monospace; word-break: break-word; user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; touch-action: auto; cursor: text; }
+      /* The loading screen: over everything until the pond is made (the shaders take a good while to compile, especially on a phone), with a bar that fills as it goes. */
+      #loading { position: fixed; inset: 0; z-index: 30; display: grid; place-content: center; justify-items: center; gap: 14px; background: #04080c; color: #8fb7c4; font: 14px/1.3 system-ui, sans-serif; transition: opacity 400ms ease-out; }
+      #loading.done { opacity: 0; pointer-events: none; }
+      /* (the sea and the sky of the game, drawn on a plain canvas behind the bar, as on the page that asks for a better graphics card) */
+      #loading-sea { position: absolute; inset: 0; width: 100%; height: 100%; }
+      #loading-box { position: relative; display: grid; justify-items: center; gap: 14px; padding: 18px 26px; border-radius: 12px; background: #04080ca0; backdrop-filter: blur(3px); }
+      #loading-bar { width: min(260px, 70vw); height: 6px; border-radius: 3px; background: #12303b; overflow: hidden; }
+      #loading-fill { height: 100%; width: 4%; border-radius: 3px; background: linear-gradient(90deg, #2f8fa3, #7fd0d6); transition: width 250ms ease-out; }
+      #loading-text { letter-spacing: 0.03em; opacity: 0.85; }
+      /* On a touch screen the keyboard-style hints are not shown: in their place are two round buttons for the right thumb, in the bottom right corner, the one for squirting and the one for the boost. */
+      #touch-buttons { display: none; position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 5; gap: 16px; align-items: flex-end; font-family: system-ui, sans-serif; }
+      .touch-button { box-sizing: border-box; width: 84px; height: 84px; border-radius: 50%; display: grid; place-content: center; text-align: center; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; color: #1f2a30; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+        background: radial-gradient(circle at 35% 30%, #f6f1e7, #d7cfbd 70%, #bdb39f);
+        box-shadow: 0 4px 0 #8d8371, 0 6px 10px #000a, inset 0 1px 0 #fffb; opacity: 0.88; transition: transform 70ms ease-out, box-shadow 70ms ease-out, filter 120ms; }
+      #touch-squirt { width: 96px; height: 96px; }
+      .touch-button.pressed { transform: translateY(4px); box-shadow: 0 0 0 #8d8371, 0 2px 4px #000a, inset 0 2px 5px #0004; filter: brightness(0.92); opacity: 1; }
+      .touch-button.disabled { filter: grayscale(0.7) brightness(0.8); }
+      /* and under the left thumb a stick, to steer: the way it is pushed is the way the worm turns and swims */
+      #joystick { display: none; position: fixed; left: max(22px, env(safe-area-inset-left)); bottom: max(22px, env(safe-area-inset-bottom)); z-index: 5; width: 132px; height: 132px; box-sizing: border-box; border-radius: 50%; place-content: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+        background: radial-gradient(circle, #ffffff10, #ffffff1c 70%, #ffffff30); border: 2px solid #ffffff44; box-shadow: 0 4px 12px #0006, inset 0 0 14px #0005; }
+      #joystick.held { background: radial-gradient(circle, #ffffff18, #ffffff2c 70%, #ffffff44); }
+      #joystick-knob { width: 44px; height: 44px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 35% 30%, #f6f1e7, #d7cfbd 70%, #bdb39f); box-shadow: 0 3px 6px #000a, inset 0 1px 0 #fffb; opacity: 0.92; }
+      @media (pointer: coarse) {
+        #keys { display: none; }
+        #touch-buttons { display: flex; }
+        #joystick { display: grid; }
+      }
+      /* A button for the whole screen, under the frame rate (over the loading screen too, so that it can be pressed while the shaders are made), on a touch screen (where a page has the bar of the browser over it). It is shown only where the browser can do it. */
+      #fullscreen { display: none; position: fixed; right: 12px; top: 46px; z-index: 40; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 8px; place-content: center; color: #cfe3ec; background: #0008; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
+      #fullscreen[data-available] { display: none; }
+      @media (pointer: coarse) { #fullscreen[data-available] { display: grid; } }
+      #fullscreen svg { width: 22px; height: 22px; }
+      #fullscreen .exit { display: none; }
+      #fullscreen.on .enter { display: none; }
+      #fullscreen.on .exit { display: block; }
+    </style>
+    <script type="module" crossorigin src="./assets/index-Br6vQgoy.js"></script>
+  </head>
+  <body>
+    <div id="loading"><canvas id="loading-sea"></canvas><div id="loading-box"><div id="loading-bar"><div id="loading-fill"></div></div><div id="loading-text">Загрузка…</div></div></div>
+    <canvas id="pond"></canvas>
+    <div id="fps">
+      <svg id="fps-icon" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span id="fps-text"></span>
+    </div>
+    <button id="fullscreen" type="button" aria-label="На весь экран">
+      <svg class="enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <svg class="exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+    </button>
+    <div id="slow-notice" hidden>Лучше на компике запусти</div>
+    <div id="keys">
+      <div class="mouse">
+        <div class="mouse-buttons">
+          <div class="mouse-button" id="key-swim">swim</div>
+          <div class="mouse-button" id="key-boost">boost</div>
+        </div>
+        <div class="mouse-body"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:flex-end">
+        <div class="keycap space squirt" id="key-squirt"><span class="name">SPACE</span><span class="action">squirt</span></div>
+        <div class="keycap" id="key-press" style="display:none"><span class="name">Z</span><span class="action">press</span></div>
+      </div>
+    </div>
+    <div id="joystick"><div id="joystick-knob"></div></div>
+    <div id="touch-buttons">
+      <div class="touch-button" id="touch-squirt">squirt</div>
+      <div class="touch-button" id="touch-boost">boost</div>
+    </div>
+    <script>
+      // how much bigger than the base size the interface is: 1.75 times, the size most people like to zoom a page to; less in a window too small to hold it
+      const fitInterface = () => document.documentElement.style.setProperty('--ui', String(Math.min(1.75, innerWidth / 520, innerHeight / 380)))
+      fitInterface()
+      addEventListener('resize', fitInterface)
+    </script>
+  </body>
+</html>
